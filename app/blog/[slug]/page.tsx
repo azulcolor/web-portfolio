@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm";
 import Navbar from "@/components/sections/Navbar";
 import Footer from "@/components/sections/Footer";
+import PricingComparison from "@/components/blog/PricingComparison";
 import { getAllPosts, getPostBySlug } from "@/lib/blog";
 import { SITE_CONFIG } from "@/lib/constants";
 
@@ -38,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const mdxComponents = {
+  PricingComparison,
   h2: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h2 className="font-display text-2xl md:text-3xl font-bold text-charcoal-light mt-14 mb-5 leading-snug" {...props} />
   ),
@@ -191,7 +194,15 @@ export default async function BlogPost({ params }: Props) {
 
         {/* Article Body */}
         <article className="max-w-3xl mx-auto px-6 pb-16">
-          <MDXRemote source={post.content} components={mdxComponents} />
+          <MDXRemote
+            source={post.content}
+            components={mdxComponents}
+            options={{
+              mdxOptions: {
+                remarkPlugins: [remarkGfm],
+              },
+            }}
+          />
         </article>
 
         {/* CTA Block */}
@@ -228,3 +239,4 @@ export default async function BlogPost({ params }: Props) {
     </>
   );
 }
+
