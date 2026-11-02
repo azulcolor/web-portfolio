@@ -10,6 +10,7 @@ const navLinks = [
   { href: "/#servicios", label: "Servicios" },
   { href: "/precios", label: "Precios" },
   { href: "/diseno-web-merida", label: "Mérida" },
+  { href: "/blog", label: "Blog" },
 ];
 
 export default function Navbar() {
