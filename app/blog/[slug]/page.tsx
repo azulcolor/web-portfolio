@@ -23,6 +23,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = getPostBySlug(slug);
   if (!post) return {};
 
+  const fullImageUrl = post.image ? `https://lealpastelin.com${post.image}` : undefined;
+
   return {
     title: `${post.title} | Eduardo Leal`,
     description: post.description,
@@ -34,7 +36,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       type: "article",
       publishedTime: post.date,
       authors: [post.author],
-      images: post.image ? [{ url: post.image }] : [],
+      images: fullImageUrl ? [{ url: fullImageUrl, width: 1200, height: 675, alt: post.title }] : [],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.description,
+      images: fullImageUrl ? [fullImageUrl] : [],
     },
   };
 }
@@ -62,9 +70,30 @@ const mdxComponents = {
   strong: (props: React.HTMLAttributes<HTMLElement>) => (
     <strong className="font-semibold text-charcoal" {...props} />
   ),
-  a: (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a className="text-forest font-medium underline underline-offset-2 hover:text-forest-dark transition-colors" target="_blank" rel="noopener noreferrer" {...props} />
-  ),
+  a: ({ href = "", children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
+    const isInternal = href.startsWith("/") || href.startsWith("#");
+    if (isInternal) {
+      return (
+        <Link
+          href={href}
+          className="text-forest font-medium underline underline-offset-2 hover:text-forest-dark transition-colors"
+        >
+          {children}
+        </Link>
+      );
+    }
+    return (
+      <a
+        href={href}
+        className="text-forest font-medium underline underline-offset-2 hover:text-forest-dark transition-colors"
+        target="_blank"
+        rel="noopener noreferrer"
+        {...props}
+      >
+        {children}
+      </a>
+    );
+  },
   hr: () => <hr className="my-12 border-sand" />,
   blockquote: (props: React.HTMLAttributes<HTMLQuoteElement>) => (
     <blockquote className="border-l-4 border-forest pl-6 italic text-text-secondary my-8 text-lg leading-relaxed" {...props} />
@@ -106,15 +135,22 @@ export default async function BlogPost({ params }: Props) {
 
   const articleSchema = {
     "@context": "https://schema.org",
-    "@type": "Article",
+    "@type": "BlogPosting",
     headline: post.title,
     description: post.description,
+    inLanguage: "es-MX",
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": `https://lealpastelin.com/blog/${slug}`,
+    },
     author: {
       "@type": "Person",
       name: post.author,
       url: "https://lealpastelin.com",
+      jobTitle: "Desarrollador Web",
     },
     datePublished: post.date,
+    dateModified: post.date,
     publisher: {
       "@type": "Person",
       name: "Eduardo Leal",
