@@ -11,6 +11,7 @@ const Services = dynamic(() => import("@/components/sections/Services"));
 const Process  = dynamic(() => import("@/components/sections/Process"));
 const Testimonials = dynamic(() => import("@/components/sections/Testimonials"));
 const Faq      = dynamic(() => import("@/components/sections/Faq"));
+const BlogPreview = dynamic(() => import("@/components/sections/BlogPreview"));
 const Contact  = dynamic(() => import("@/components/sections/Contact"));
 const Footer   = dynamic(() => import("@/components/sections/Footer"));
 
@@ -27,6 +28,7 @@ export default function Home() {
         <Process />
         <Testimonials />
         <Faq />
+        <BlogPreview />
         <Contact />
       </main>
       <Footer />
