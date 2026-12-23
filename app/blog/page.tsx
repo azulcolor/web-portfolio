@@ -17,6 +17,8 @@ export const metadata: Metadata = {
 
 const CATEGORY_COLORS: Record<string, string> = {
   "Precios y Presupuestos": "bg-caramel/20 text-mocha",
+  "E-commerce y Ventas": "bg-mint/30 text-forest",
+  "Estrategia Digital": "bg-sage/20 text-forest-dark",
   "SEO": "bg-mint/30 text-forest",
   "Diseño Web": "bg-sage/20 text-forest-dark",
   "Casos de Éxito": "bg-forest/10 text-forest",

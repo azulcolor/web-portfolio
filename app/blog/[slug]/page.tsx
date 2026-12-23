@@ -24,23 +24,25 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!post) return {};
 
   const fullImageUrl = post.image ? `https://lealpastelin.com${post.image}` : undefined;
+  const metaTitle = post.seoTitle ?? `${post.title} | Eduardo Leal`;
 
   return {
-    title: `${post.title} | Eduardo Leal`,
+    title: metaTitle,
     description: post.description,
     alternates: { canonical: `https://lealpastelin.com/blog/${slug}` },
     openGraph: {
-      title: post.title,
+      title: metaTitle,
       description: post.description,
       url: `https://lealpastelin.com/blog/${slug}`,
       type: "article",
       publishedTime: post.date,
+      modifiedTime: post.updatedAt ?? post.date,
       authors: [post.author],
       images: fullImageUrl ? [{ url: fullImageUrl, width: 1200, height: 675, alt: post.title }] : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
+      title: metaTitle,
       description: post.description,
       images: fullImageUrl ? [fullImageUrl] : [],
     },
@@ -129,6 +131,10 @@ export default async function BlogPost({ params }: Props) {
 
   if (!post) notFound();
 
+  const relatedPosts = getAllPosts()
+    .filter((p) => p.slug !== slug)
+    .slice(0, 2);
+
   const whatsappUrl = `${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(
     `¡Hola Eduardo! Leí tu artículo "${post.title}" y me gustaría platicar sobre mi proyecto.`
   )}`;
@@ -150,7 +156,7 @@ export default async function BlogPost({ params }: Props) {
       jobTitle: "Desarrollador Web",
     },
     datePublished: post.date,
-    dateModified: post.date,
+    dateModified: post.updatedAt ?? post.date,
     publisher: {
       "@type": "Person",
       name: "Eduardo Leal",
@@ -159,12 +165,34 @@ export default async function BlogPost({ params }: Props) {
     ...(post.image && { image: `https://lealpastelin.com${post.image}` }),
   };
 
+  const faqSchema =
+    post.faqs && post.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: post.faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.answer,
+            },
+          })),
+        }
+      : null;
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
       />
+      {faqSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+        />
+      )}
       <Navbar />
       <main>
         {/* Article Header */}
@@ -239,6 +267,60 @@ export default async function BlogPost({ params }: Props) {
               },
             }}
           />
+
+          {post.faqs && post.faqs.length > 0 && (
+            <section className="mt-16 pt-12 border-t border-sand" aria-labelledby="faq-heading">
+              <h2
+                id="faq-heading"
+                className="font-display text-2xl md:text-3xl font-bold text-charcoal-light mb-8"
+              >
+                Preguntas frecuentes
+              </h2>
+              <div className="space-y-4">
+                {post.faqs.map((faq) => (
+                  <details
+                    key={faq.question}
+                    className="group rounded-2xl border border-sand bg-cream/60 p-6 transition-colors open:bg-sand/30"
+                  >
+                    <summary className="cursor-pointer list-none font-display text-lg md:text-xl font-bold text-charcoal-light flex items-center justify-between gap-4">
+                      <span>{faq.question}</span>
+                      <span className="text-forest text-xl leading-none transition-transform duration-300 group-open:rotate-45">
+                        +
+                      </span>
+                    </summary>
+                    <p className="mt-4 text-text-secondary leading-relaxed text-base">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {relatedPosts.length > 0 && (
+            <section className="mt-16 pt-12 border-t border-sand">
+              <h2 className="font-display text-2xl md:text-3xl font-bold text-charcoal-light mb-6">
+                También te puede interesar
+              </h2>
+              <div className="grid gap-6 sm:grid-cols-2">
+                {relatedPosts.map((related) => (
+                  <Link
+                    key={related.slug}
+                    href={`/blog/${related.slug}`}
+                    className="group block rounded-2xl border border-sand bg-white p-6 hover:border-forest/30 hover:shadow-md transition-all duration-300"
+                  >
+                    <span className="inline-block px-2.5 py-0.5 rounded-full text-xs font-medium bg-mint/30 text-forest mb-3">
+                      {related.category}
+                    </span>
+                    <h3 className="font-display text-lg font-bold text-charcoal-light group-hover:text-forest transition-colors leading-snug mb-2">
+                      {related.title}
+                    </h3>
+                    <p className="text-xs text-text-muted">{related.readingTime}</p>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </article>
 
         {/* CTA Block */}

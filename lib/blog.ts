@@ -5,21 +5,34 @@ import readingTime from "reading-time";
 
 const POSTS_DIR = path.join(process.cwd(), "content/blog");
 
+export interface PostFaq {
+  question: string;
+  answer: string;
+}
+
 export interface PostMeta {
   slug: string;
   title: string;
+  seoTitle?: string;
   description: string;
   date: string;
+  updatedAt?: string;
   author: string;
   category: string;
   tags: string[];
   readingTime: string;
   image?: string;
   featured?: boolean;
+  faqs?: PostFaq[];
 }
 
 export interface Post extends PostMeta {
   content: string;
+}
+
+function formatReadingTimeEs(minutes: number): string {
+  const rounded = Math.max(1, Math.round(minutes));
+  return `${rounded} min de lectura`;
 }
 
 export function getAllPosts(): PostMeta[] {
@@ -38,17 +51,20 @@ export function getAllPosts(): PostMeta[] {
       return {
         slug,
         title: data.title ?? "",
+        seoTitle: data.seoTitle,
         description: data.description ?? "",
         date: data.date ?? "",
+        updatedAt: data.updatedAt,
         author: data.author ?? "Eduardo Leal",
         category: data.category ?? "General",
         tags: data.tags ?? [],
-        readingTime: stats.text,
+        readingTime: formatReadingTimeEs(stats.minutes),
         image: data.image,
         featured: data.featured ?? false,
+        faqs: data.faqs,
       } as PostMeta;
     })
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+    .sort((a, b) => new Date(b.updatedAt ?? b.date).getTime() - new Date(a.updatedAt ?? a.date).getTime());
 }
 
 export function getPostBySlug(slug: string): Post | null {
@@ -72,14 +88,17 @@ export function getPostBySlug(slug: string): Post | null {
   return {
     slug,
     title: data.title ?? "",
+    seoTitle: data.seoTitle,
     description: data.description ?? "",
     date: data.date ?? "",
+    updatedAt: data.updatedAt,
     author: data.author ?? "Eduardo Leal",
     category: data.category ?? "General",
     tags: data.tags ?? [],
-    readingTime: stats.text,
+    readingTime: formatReadingTimeEs(stats.minutes),
     image: data.image,
     featured: data.featured ?? false,
+    faqs: data.faqs,
     content,
   };
 }
