@@ -221,16 +221,16 @@ export const SERVICES: Service[] = [
     ],
   },
   {
-    id: "maintenance",
-    icon: "🛠️",
-    title: "Mantenimiento Web",
+    id: "ai-chatbots",
+    icon: "🤖",
+    title: "Chatbots con IA & WhatsApp",
     description:
-      "Tu sitio siempre actualizado, seguro y funcionando. Tranquilidad digital para que tú te enfoques en tu negocio.",
+      "Asistentes inteligentes que atienden clientes 24/7 en tu web y WhatsApp, califican prospectos y agendan citas en automático.",
     features: [
-      "Actualizaciones de seguridad",
-      "Backups automáticos",
-      "Soporte prioritario",
-      "Reportes mensuales",
+      "Atención 24/7 entrenada con tu negocio",
+      "Integración con WhatsApp Business y web",
+      "Calificación automática de prospectos",
+      "Conexión con agenda, Google Sheets o CRM",
     ],
   },
 ];
